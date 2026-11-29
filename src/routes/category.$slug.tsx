@@ -7,6 +7,25 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/category/$slug")({
   component: CategoryPage,
+  head: ({ params }) => {
+    const categoryName = params.slug
+      .split("-")
+      .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+      .join(" ");
+    const title = `${categoryName} — G.K Bazaar`;
+    const description = `Shop ${categoryName} and discover everyday products at G.K Bazaar.`;
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
 });
 
 function CategoryPage() {
