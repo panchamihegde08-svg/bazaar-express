@@ -1,0 +1,3 @@
+- [ ] Promote the confirmed signed-in account to first admin and verify `/admin` access.
+- [ ] Fix the reported order authorization, coupon expiry/usage, inventory, and sales-analysis issues.
+- [ ] Recheck sign-in, storefront, checkout, customer tracking, and delivery-agent flows; repair confirmed failures.

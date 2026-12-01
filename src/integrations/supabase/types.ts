@@ -430,6 +430,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_first_admin: { Args: never; Returns: boolean }
       get_my_role: {
         Args: never
         Returns: Database["public"]["Enums"]["app_role"]
@@ -440,6 +441,18 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      place_order_atomic: {
+        Args: {
+          p_address: string
+          p_coupon_code?: string
+          p_customer_lat?: number
+          p_customer_lng?: number
+          p_items: Json
+          p_notes?: string
+          p_use_wallet?: boolean
+        }
+        Returns: string
       }
     }
     Enums: {
