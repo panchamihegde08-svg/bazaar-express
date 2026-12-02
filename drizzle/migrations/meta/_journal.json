@@ -8,6 +8,20 @@
       "when": 1796102313641,
       "tag": "0000_secure_atomic_checkout_and_admin_claim",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796191709020,
+      "tag": "0001_protect_live_order_locations",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796191760341,
+      "tag": "0002_secure_order_transitions_and_cancellations",
+      "breakpoints": true
     }
   ]
 }

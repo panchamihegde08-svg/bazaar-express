@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { computeDiscount } from "@/lib/pricing";
+import { isCouponExpired } from "@/lib/order-rules";
 
 /* ---------------- Addresses ---------------- */
 
@@ -81,8 +82,7 @@ export const validateCoupon = createServerFn({ method: "POST" })
       .eq("is_active", true)
       .maybeSingle();
     if (!coupon) throw new Error("Invalid coupon code");
-    if (coupon.expires_at && new Date(coupon.expires_at) < new Date())
-      throw new Error("Coupon expired");
+    if (isCouponExpired(coupon.expires_at)) throw new Error("Coupon expired");
     if (coupon.usage_limit != null && coupon.used_count >= coupon.usage_limit)
       throw new Error("Coupon usage limit reached");
     if (data.subtotal < Number(coupon.min_order))

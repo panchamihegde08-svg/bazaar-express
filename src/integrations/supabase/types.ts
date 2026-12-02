@@ -26,6 +26,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_address: string
@@ -61,6 +62,7 @@ export type Database = {
           subtitle: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -92,6 +94,7 @@ export type Database = {
           slug: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -125,6 +128,7 @@ export type Database = {
           usage_limit: number | null
           used_count: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -164,6 +168,7 @@ export type Database = {
           order_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           agent_lat?: number | null
           agent_lng?: number | null
@@ -199,6 +204,7 @@ export type Database = {
           product_name: string
           qty: number
         }
+        ComputedFields: never
         Insert: {
           id?: string
           order_id: string
@@ -251,6 +257,7 @@ export type Database = {
           updated_at: string
           wallet_used: number
         }
+        ComputedFields: never
         Insert: {
           address: string
           agent_id?: string | null
@@ -305,6 +312,7 @@ export type Database = {
           stock: number
           unit: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           created_at?: string
@@ -353,6 +361,7 @@ export type Database = {
           phone: string | null
           wallet_balance: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -376,6 +385,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -399,6 +409,7 @@ export type Database = {
           reason: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -430,9 +441,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_first_admin: { Args: never; Returns: boolean }
+      claim_first_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       get_my_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"]
       }
       has_role: {
@@ -453,6 +464,22 @@ export type Database = {
           p_use_wallet?: boolean
         }
         Returns: string
+      }
+      set_order_live_location: {
+        Args: {
+          p_lat: number
+          p_lng: number
+          p_order_id: string
+          p_role: string
+        }
+        Returns: boolean
+      }
+      transition_order_status: {
+        Args: {
+          p_order_id: string
+          p_status: Database["public"]["Enums"]["order_status"]
+        }
+        Returns: boolean
       }
     }
     Enums: {

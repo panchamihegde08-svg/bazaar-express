@@ -1,5 +1,4 @@
-import { createFileRoute, Link, Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { LayoutDashboard, Package, ListOrdered, FolderTree, Truck, ArrowLeft, ShieldCheck, Image, Ticket } from "lucide-react";
 import { useCurrentUser } from "@/hooks/use-current-user";
@@ -24,15 +23,7 @@ const nav: { to: string; label: string; icon: typeof LayoutDashboard; exact?: bo
 function AdminShell() {
   const { role, loading, user } = useCurrentUser();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
-  const navigate = useNavigate();
   const boot = useServerFn(bootstrapAdmin);
-
-  useEffect(() => {
-    if (!loading && role && role !== "admin") {
-      toast.error("Admin access required");
-      navigate({ to: "/" });
-    }
-  }, [role, loading, navigate]);
 
   async function claimAdmin() {
     try {

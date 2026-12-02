@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { recognizedOrderRevenue } from "@/lib/order-rules";
 
 export const getDashboard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -12,18 +13,19 @@ export const getDashboard = createServerFn({ method: "GET" })
 
     const since = new Date();
     since.setDate(since.getDate() - 7);
-    const { data: orders } = await context.supabase
+    const { data: orders, error: ordersError } = await context.supabase
       .from("orders")
-      .select("id, total, status, created_at, agent_id")
+      .select("id, total, wallet_used, status, created_at, agent_id")
       .gte("created_at", since.toISOString());
+    if (ordersError) throw new Error(ordersError.message);
 
     const list = orders ?? [];
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const todayOrders = list.filter((o) => new Date(o.created_at) >= today);
-    const revenueToday = todayOrders.reduce((s, o) => s + Number(o.total), 0);
-    const revenue7d = list.reduce((s, o) => s + Number(o.total), 0);
+    const revenueToday = todayOrders.reduce((s, o) => s + recognizedOrderRevenue(o), 0);
+    const revenue7d = list.reduce((s, o) => s + recognizedOrderRevenue(o), 0);
 
     const byStatus: Record<string, number> = {};
     list.forEach((o) => (byStatus[o.status] = (byStatus[o.status] ?? 0) + 1));
@@ -41,7 +43,7 @@ export const getDashboard = createServerFn({ method: "GET" })
       );
       days.push({
         day: d.toLocaleDateString("en-IN", { weekday: "short" }),
-        revenue: dayOrders.reduce((s, o) => s + Number(o.total), 0),
+        revenue: dayOrders.reduce((s, o) => s + recognizedOrderRevenue(o), 0),
         orders: dayOrders.length,
       });
     }
@@ -49,10 +51,12 @@ export const getDashboard = createServerFn({ method: "GET" })
     // Top products (last 30 days)
     const since30 = new Date();
     since30.setDate(since30.getDate() - 30);
-    const { data: items } = await context.supabase
+    const { data: items, error: itemsError } = await context.supabase
       .from("order_items")
-      .select("product_name, qty, price, order_id, orders!inner(created_at)")
-      .gte("orders.created_at", since30.toISOString());
+      .select("product_name, qty, price, order_id, orders!inner(created_at, status)")
+      .gte("orders.created_at", since30.toISOString())
+      .neq("orders.status", "cancelled");
+    if (itemsError) throw new Error(itemsError.message);
     const productAgg = new Map<string, { qty: number; revenue: number }>();
     (items ?? []).forEach((it) => {
       const cur = productAgg.get(it.product_name) ?? { qty: 0, revenue: 0 };

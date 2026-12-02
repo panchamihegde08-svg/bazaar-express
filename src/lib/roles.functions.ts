@@ -2,20 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-// Bootstraps the calling user to admin ONLY if no admin exists yet.
+// The database serializes this claim so only one signed-in user can become the first admin.
 export const bootstrapAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { count } = await context.supabase
-      .from("user_roles")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "admin");
-    if ((count ?? 0) > 0) throw new Error("An admin already exists. Ask an admin to grant you access.");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("user_roles")
-      .insert({ user_id: context.userId, role: "admin" });
+    const { data: claimed, error } = await context.supabase.rpc("claim_first_admin");
     if (error) throw new Error(error.message);
+    if (!claimed) throw new Error("An admin already exists. Ask an admin to grant you access.");
     return { ok: true };
   });
 
